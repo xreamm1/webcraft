@@ -44,6 +44,19 @@ async function install(config) {
   const cache = await caches.open(name)
   const entries = Array.from(files)
   const total = entries.reduce((sum,[,f])=>sum+f.size,0)
+  const group = path => path.endsWith('.wasm') ? 0 : path.startsWith('objects/') ? 3 :
+    /\.(js|html|css)$/.test(path) ? 1 : 2
+  const sums = [0,0,0,0,1], received = [0,0,0,0,0]
+  for (const [path,file] of entries) sums[group(path)] += file.size
+  function report() {
+    const mb = n => (n/1048576).toFixed(1)
+    window.webcraftLoading(['module','scripts','archives','objects','host boot'],
+      received.map((n,i)=>sums[i]? n/sums[i] : 1),
+      received.map((n,i)=> i===4?'':mb(n)+' / '+mb(sums[i])+' MB'),
+      'Local import · 16 parallel reads')
+  }
+  get('stage').textContent = 'loading'
+  report()
   let done = 0
   meter.setAttribute('aria-valuenow','0')
   get('fill').style.width = '0%'
@@ -53,12 +66,13 @@ async function install(config) {
       await Promise.all(entries.slice(i,i+16).map(async ([path,f])=>{
         const type = types[path.split('.').pop()] || f.type || 'application/octet-stream'
         await cache.put(base+path,new Response(f,{headers:{'Content-Type':type,'Content-Length':String(f.size)}}))
+        received[group(path)] += f.size
       }))
       done += entries.slice(i,i+16).reduce((sum,[,f])=>sum+f.size,0)
       const pct = Math.floor(done*100/total)
       meter.setAttribute('aria-valuenow',String(pct))
       get('fill').style.width = pct+'%'
-      get('stage').textContent = 'Импорт · '+Math.floor(done/1048576)+' / '+Math.ceil(total/1048576)+' МБ'
+      report()
     }
     await config.put(base,new Response(name))
   } catch(e) { await caches.delete(name); throw e }

@@ -1,12 +1,21 @@
 {
   "schemaVersion": 1,
-  "version": "26.3.4",
+  "version": "26.3.5",
   "minecraftVersion": "26.3",
   "releaseDate": "2026-12-13",
   "feedUrl": "https://raw.githubusercontent.com/xreamm1/webcraft/main/webcraft-version.json",
   "downloadUrl": "https://github.com/xreamm1/webcraft",
   "offlineHtmlUrl": "",
   "releases": [
+    {
+      "version": "26.3.5",
+      "date": "2026-12-13",
+      "changes": [
+        "Displayed progress for each resource group during local import",
+        "Tracked startup tasks independently on the game loading screen",
+        "Added a compact layout for narrow screens"
+      ]
+    },
     {
       "version": "26.3.4",
       "date": "2026-12-13",

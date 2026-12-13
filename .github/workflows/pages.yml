@@ -25,8 +25,9 @@ jobs:
         run: |
           node --check pages/launcher.js
           node --check pages/sw.js
+          node --check pages/progress.js
           mkdir public
-          cp pages/index.html pages/launcher.js pages/sw.js pages/load.css LICENSE NOTICE public/
+          cp pages/index.html pages/launcher.js pages/sw.js pages/progress.js pages/load.css LICENSE NOTICE public/
           cp docs/media/shaders-dusk.webp public/vista.webp
       - uses: actions/upload-pages-artifact@v3
         with:
