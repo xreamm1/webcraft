@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WebCraft · Локальная библиотека</title>
-<style>
+<link rel="stylesheet" href="./load.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#101718;color:#f5f4e9;font:16px/1.5 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:24px}
 main{width:min(650px,100%);background:#192424;box-shadow:0 12px #080f11;border:1px solid #35443b}
 header{height:170px;background:linear-gradient(transparent 35%,#192424),url('vista.webp') center 54%/cover}
@@ -18,7 +18,7 @@ button:hover,a.play:hover{background:#cbfaa0}button:disabled{opacity:.5}a{color:
 <p>Выбери папку <b>site</b> из собственной сборки WebCraft. Файлы останутся в этом браузере. Импортируй только свою сборку — её код получит доступ к данным сайта.</p>
 <nav><a class="play" id="play" hidden href="./play/">Играть →</a><button id="pick" disabled>Выбрать папку site</button></nav>
 <input type="file" id="folder" webkitdirectory multiple hidden>
-<progress id="meter" hidden></progress><output id="status" aria-live="polite">Проверка браузера…</output>
+<div id="boot" hidden role="progressbar" aria-valuenow="0" aria-label="Импорт"><div id="bar"><div id="fill"></div></div><div id="stage"></div></div><output id="status" aria-live="polite">Проверка браузера…</output>
 <details><summary>Как получить папку site?</summary><p>Запусти Minecraft 26.3 через официальный лаунчер и собери WebCraft на компьютере по <a href="https://github.com/xreamm1/webcraft#build">инструкции</a>. Папка появится рядом с build.py. Сам файл JAR сюда не подходит.</p></details>
 <footer><a href="https://github.com/xreamm1/webcraft">GitHub</a> · Порт chiikabu · Неофициальный проект, не связан с Mojang или Microsoft.</footer>
 </section></main>

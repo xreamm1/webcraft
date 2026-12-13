@@ -26,10 +26,12 @@ jobs:
           node --check pages/launcher.js
           node --check pages/sw.js
           mkdir public
-          cp pages/index.html pages/launcher.js pages/sw.js LICENSE NOTICE public/
+          cp pages/index.html pages/launcher.js pages/sw.js pages/load.css LICENSE NOTICE public/
           cp docs/media/shaders-dusk.webp public/vista.webp
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+      - name: Wait for artifact indexing
+        run: sleep 12
       - uses: actions/deploy-pages@v4
         id: deploy

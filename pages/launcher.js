@@ -1,6 +1,6 @@
 'use strict'
 const get = id => document.getElementById(id)
-const pick = get('pick'), folder = get('folder'), meter = get('meter'), play = get('play')
+const pick = get('pick'), folder = get('folder'), meter = get('boot'), play = get('play')
 const tell = msg => { get('status').textContent = msg }
 const base = new URL('./play/', location.href).href
 const types = {html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',
@@ -43,8 +43,10 @@ async function install(config) {
   const name = 'webcraft-site-'+crypto.randomUUID()
   const cache = await caches.open(name)
   const entries = Array.from(files)
-  meter.max = entries.length
-  meter.value = 0
+  const total = entries.reduce((sum,[,f])=>sum+f.size,0)
+  let done = 0
+  meter.setAttribute('aria-valuenow','0')
+  get('fill').style.width = '0%'
   meter.hidden = false
   try {
     for (let i=0;i<entries.length;i+=16) {
@@ -52,8 +54,11 @@ async function install(config) {
         const type = types[path.split('.').pop()] || f.type || 'application/octet-stream'
         await cache.put(base+path,new Response(f,{headers:{'Content-Type':type,'Content-Length':String(f.size)}}))
       }))
-      meter.value = Math.min(i+16,entries.length)
-      tell('Сохранение на устройстве · '+meter.value+' / '+entries.length)
+      done += entries.slice(i,i+16).reduce((sum,[,f])=>sum+f.size,0)
+      const pct = Math.floor(done*100/total)
+      meter.setAttribute('aria-valuenow',String(pct))
+      get('fill').style.width = pct+'%'
+      get('stage').textContent = 'Импорт · '+Math.floor(done/1048576)+' / '+Math.ceil(total/1048576)+' МБ'
     }
     await config.put(base,new Response(name))
   } catch(e) { await caches.delete(name); throw e }

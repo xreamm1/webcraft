@@ -1,12 +1,21 @@
 {
   "schemaVersion": 1,
-  "version": "26.3.1",
+  "version": "26.3.2",
   "minecraftVersion": "26.3",
-  "releaseDate": "2026-11-30",
-  "feedUrl": "https://raw.githubusercontent.com/chiikabu/webcraft/main/webcraft-version.json",
-  "downloadUrl": "https://github.com/chiikabu/webcraft/releases/latest",
-  "offlineHtmlUrl": "https://github.com/chiikabu/webcraft/releases/latest/download/webcraft-26.3.html",
+  "releaseDate": "2026-12-13",
+  "feedUrl": "https://raw.githubusercontent.com/xreamm1/webcraft/main/webcraft-version.json",
+  "downloadUrl": "https://github.com/xreamm1/webcraft",
+  "offlineHtmlUrl": "",
   "releases": [
+    {
+      "version": "26.3.2",
+      "date": "2026-12-13",
+      "changes": [
+        "Added a local site folder importer for GitHub Pages",
+        "Displayed engine startup progress with a compact pixel animation",
+        "Kept imported game files in browser storage across reloads"
+      ]
+    },
     {
       "version": "26.3.1",
       "date": "2026-11-30",
