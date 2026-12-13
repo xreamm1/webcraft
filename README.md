@@ -2,6 +2,8 @@
 
 https://xreamm1.github.io/webcraft/ · [Original project by chiikabu](https://github.com/chiikabu/webcraft) · [Apache 2.0](LICENSE) · [Notices](NOTICE)
 
+The lower-left xreamm link opens the [fork maintainer’s profile](https://github.com/xreamm1). Options → Credits retains the upstream author.
+
 Build locally with your own Java Edition 26.3 installation as described under **Build**. Select the resulting **site** directory in the launcher, then press Play. Import only code you built and trust. It executes on the Pages origin and can access data there. The launcher stores files in Cache Storage and serves them under a scoped service worker. Clearing site data can remove both the installation and saves. Export important worlds first. Localhost and Pages have separate saves.
 
 Actions deploys only the launcher, notices and a documentation screenshot. No game binaries, personal worlds or launcher credentials belong in Actions, Pages, commits or a public CDN. Online services requiring a relay or mod proxy are separate. See the [Minecraft EULA](https://www.minecraft.net/en-us/eula).

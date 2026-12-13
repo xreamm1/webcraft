@@ -1168,12 +1168,14 @@ def build(args, out, work):
             ct_cnt, ct_saved = apply_compact_textures(files)
             print("exp tex:   compact-textures quantized %d PNGs (-%.2f MB)" % (ct_cnt, ct_saved / 1e6))
         struct_files = {name: files.pop(name) for name in sorted(files) if name.startswith("data/minecraft/structure/")}
+        languages, listing, sounds, sound_manifest = launcher_content(args, objects, notes)
+        # Avoid synchronous sound catalog requests on service-worker-only hosts.
+        files["assets/" + SOUND_MANIFEST] = sound_manifest
         assets, assets_index = bundle_compact(files.items())
         index_json = compact_json(assets_index)
         structures_bin, structures_index = bundle_compact(struct_files.items()) if struct_files else (b"", {})
         structures_index_json = compact_json(structures_index) if struct_files else b""
 
-        languages, listing, sounds, sound_manifest = launcher_content(args, objects, notes)
         exp_audio_shas = set()
         exp_audio_bytes = 0
         audio_exp = "ultra-audio" if "ultra-audio" in experiments else (
@@ -1185,7 +1187,7 @@ def build(args, out, work):
             sounds, exp_audio_shas, exp_audio_bytes = reencode_sfx_for_experiment(
                 sounds, store, out, audio_exp, use_cache=use_cache)
 
-        merged = ["assets/" + SOUND_MANIFEST] + ["assets/" + name for name in sounds] \
+        merged = ["assets/" + name for name in sounds] \
             + ["assets/minecraft/lang/%s.json" % code for code in languages] \
             + list(lazy_assets)
         bundled_keys = set(assets_index) | set(structures_index)

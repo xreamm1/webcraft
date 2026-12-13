@@ -1,12 +1,21 @@
 {
   "schemaVersion": 1,
-  "version": "26.3.5",
+  "version": "26.3.6",
   "minecraftVersion": "26.3",
   "releaseDate": "2026-12-13",
   "feedUrl": "https://raw.githubusercontent.com/xreamm1/webcraft/main/webcraft-version.json",
   "downloadUrl": "https://github.com/xreamm1/webcraft",
   "offlineHtmlUrl": "",
   "releases": [
+    {
+      "version": "26.3.6",
+      "date": "2026-12-13",
+      "changes": [
+        "Linked the title screen to the xreamm1 GitHub profile",
+        "Bundled the sound manifest for browsers using local imports",
+        "Cached the launcher for repeat visits during network failures"
+      ]
+    },
     {
       "version": "26.3.5",
       "date": "2026-12-13",

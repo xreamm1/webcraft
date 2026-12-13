@@ -13,6 +13,11 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 public class CreditsScreen extends Screen {
+	private static final String FORK_PROFILE = "xreamm";
+
+	@org.teavm.jso.JSBody(script = "window.open('https://github.com/xreamm1', '_blank', 'noopener,noreferrer');")
+	private static native void openForkProfile();
+
 	private static final String DISPLAY_NAME = "webcraft";
 	private static final Component TITLE = Component.literal(Credits.BUTTON);
 	private static final String PREFIX = DISPLAY_NAME + " by ";
@@ -33,11 +38,11 @@ public class CreditsScreen extends Screen {
 	}
 
 	/**
-	 * Hover-underlined clickable author link ({@code chiikabu}) positioned
+	 * Hover-underlined clickable fork profile ({@code xreamm}) positioned
 	 * directly after {@code webcraft by } in the bottom-left of the Title Screen.
 	 */
 	public static PlainTextButton authorButton(final Screen parent, final Font font, final int height) {
-		Component label = Component.literal(Credits.AUTHOR);
+		Component label = Component.literal(FORK_PROFILE);
 		int x = 2 + font.width(PREFIX);
 		int width = font.width(label);
 		return new PlainTextButton(
@@ -46,7 +51,7 @@ public class CreditsScreen extends Screen {
 			width,
 			10,
 			label,
-			button -> Minecraft.getInstance().gui.setScreen(new CreditsScreen(parent)),
+			button -> openForkProfile(),
 			font
 		);
 	}
@@ -71,7 +76,7 @@ public class CreditsScreen extends Screen {
 		for (GuiEventListener child : screen.children()) {
 			if (child instanceof Button button) {
 				String text = button.getMessage().getString();
-				if (Credits.AUTHOR.equals(text) || Credits.BUTTON.equals(text)) {
+				if (FORK_PROFILE.equals(text) || Credits.BUTTON.equals(text)) {
 					return true;
 				}
 			}
