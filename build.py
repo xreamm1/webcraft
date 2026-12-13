@@ -441,6 +441,13 @@ def step_compiler(inputs):
     run(git + ["fetch", "-q", "--depth=1", recipe["repository"], recipe["commit"]])
     run(git + ["checkout", "-q", "--detach", "FETCH_HEAD"])
     run(git + ["apply", "--whitespace=nowarn", patch])
+    # Only publish the compiler locally. No Plugin Portal uploads or IDE/Maven plugins.
+    plugin = os.path.join(source, "tools", "gradle", "build.gradle.kts")
+    write_text(plugin, read_text(plugin).replace("alias(libs.plugins.pluginPublish)", ""))
+    settings = os.path.join(source, "settings.gradle.kts")
+    write_text(settings, "".join(line for line in read_text(settings).splitlines(True)
+                                 if not line.startswith(('include("tools:idea"', 'include("tools:ide-deps"',
+                                                         'include("tools:maven:'))))
     wrapper = os.path.join(source, "gradlew.bat" if os.name == "nt" else "gradlew")
     run([wrapper, "-p", source, "--no-daemon", "--console=plain", "-Dmaven.repo.local=" + inputs.maven,
          "-Pteavm.project.version=" + recipe["version"], "-Pteavm.localNodeJS=true",
