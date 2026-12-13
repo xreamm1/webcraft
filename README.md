@@ -1,3 +1,13 @@
+## [WebCraft launcher on GitHub Pages](https://xreamm1.github.io/webcraft/)
+
+https://xreamm1.github.io/webcraft/ · [Original project by chiikabu](https://github.com/chiikabu/webcraft) · [Apache 2.0](LICENSE) · [Notices](NOTICE)
+
+Build locally with your own Java Edition 26.3 installation as described under **Build**. Select the resulting **site** directory in the launcher, then press Play. Import only code you built and trust. It executes on the Pages origin and can access data there. The launcher stores files in Cache Storage and serves them under a scoped service worker. Clearing site data can remove both the installation and saves. Export important worlds first. Localhost and Pages have separate saves.
+
+Actions deploys only the launcher, notices and a documentation screenshot. No game binaries, personal worlds or launcher credentials belong in Actions, Pages, commits or a public CDN. Online services requiring a relay or mod proxy are separate. See the [Minecraft EULA](https://www.minecraft.net/en-us/eula).
+
+The original history through 0c5fe1c is preserved with the console skin PNGs excluded because redistribution rights were unclear. See the [commit mapping](docs/upstream-commits.txt). Original project notes follow, with skin availability adjusted for this distribution.
+
 <div align="center">
 
 <img src="docs/media/banner.webp" alt="webcraft" width="100%" />
@@ -53,7 +63,7 @@ You can host a singleplayer world from the browser using Open to LAN and join fr
 
 ## Profiles & Skins
 
-Supports offline and Microsoft accounts, custom `.png` skin uploads, and all 16 Legacy Console Edition skins.
+Supports offline and Microsoft accounts, custom `.png` skin uploads, and local skin selection.
 
 <p align="center">
   <img src="docs/media/skins.webp" alt="Profile and Legacy Console Edition skin picker" width="640" />

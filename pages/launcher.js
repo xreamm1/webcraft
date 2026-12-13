@@ -1,0 +1,65 @@
+'use strict'
+const get = id => document.getElementById(id)
+const pick = get('pick'), folder = get('folder'), meter = get('meter'), play = get('play')
+const tell = msg => { get('status').textContent = msg }
+const base = new URL('./play/', location.href).href
+const types = {html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',
+  wasm:'application/wasm',css:'text/css',json:'application/json',png:'image/png',
+  ogg:'audio/ogg',gz:'application/gzip',svg:'image/svg+xml',webp:'image/webp'}
+async function init() {
+  if (!navigator.serviceWorker || !window.caches) throw Error('Нужны HTTPS, Service Worker и хранилище браузера')
+  await navigator.serviceWorker.register('./sw.js')
+  await navigator.serviceWorker.ready
+  const config = await caches.open('webcraft-config')
+  const info = await config.match(base)
+  if (info && await (await caches.open(await info.text())).match(base+'index.html')) {
+    play.hidden = false
+    pick.textContent = 'Обновить сборку'
+    tell('Сборка сохранена на устройстве')
+  } else tell('Готов к импорту')
+  pick.disabled = false
+  pick.onclick = () => folder.click()
+  folder.onchange = async () => {
+    if (!folder.files.length) return
+    pick.disabled = true
+    try { await install(config) }
+    catch (e) { tell('Ошибка импорта · '+e.message) }
+    finally { pick.disabled = false; folder.value = ''; meter.hidden = true }
+  }
+}
+async function install(config) {
+  const files = new Map()
+  for (const f of folder.files) {
+    const path = f.webkitRelativePath.split('/').slice(1).map(encodeURIComponent).join('/')
+    if (!path || /\.(br|zst|teadbg)$/.test(path)) continue
+    files.set(path,f)
+  }
+  for (const path of ['index.html','shard_meta.json','assets.bin.gz','wasm-gc/classes263.wasm','wasm-gc/classes263.wasm-runtime.js']) {
+    if (!files.has(path)) throw Error('В папке site нет '+path)
+  }
+  const bytes = new Uint8Array(await files.get('wasm-gc/classes263.wasm').slice(0,4).arrayBuffer())
+  if (bytes.join() !== '0,97,115,109') throw Error('Повреждён заголовок Wasm')
+  const prev = await config.match(base)
+  const name = 'webcraft-site-'+crypto.randomUUID()
+  const cache = await caches.open(name)
+  const entries = Array.from(files)
+  meter.max = entries.length
+  meter.value = 0
+  meter.hidden = false
+  try {
+    for (let i=0;i<entries.length;i+=16) {
+      await Promise.all(entries.slice(i,i+16).map(async ([path,f])=>{
+        const type = types[path.split('.').pop()] || f.type || 'application/octet-stream'
+        await cache.put(base+path,new Response(f,{headers:{'Content-Type':type,'Content-Length':String(f.size)}}))
+      }))
+      meter.value = Math.min(i+16,entries.length)
+      tell('Сохранение на устройстве · '+meter.value+' / '+entries.length)
+    }
+    await config.put(base,new Response(name))
+  } catch(e) { await caches.delete(name); throw e }
+  play.hidden = false
+  pick.textContent = 'Обновить сборку'
+  tell('Готово · '+entries.length+' файлов')
+  if (prev) await caches.delete(await prev.text())
+}
+init().catch(e=>tell(e.message))
