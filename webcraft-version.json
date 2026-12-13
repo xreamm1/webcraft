@@ -1,12 +1,19 @@
 {
   "schemaVersion": 1,
-  "version": "26.3.6",
+  "version": "26.3.7",
   "minecraftVersion": "26.3",
   "releaseDate": "2026-12-13",
   "feedUrl": "https://raw.githubusercontent.com/xreamm1/webcraft/main/webcraft-version.json",
   "downloadUrl": "https://github.com/xreamm1/webcraft",
   "offlineHtmlUrl": "",
   "releases": [
+    {
+      "version": "26.3.7",
+      "date": "2026-12-13",
+      "changes": [
+        "Added a timestamped log for resource imports and engine startup"
+      ]
+    },
     {
       "version": "26.3.6",
       "date": "2026-12-13",

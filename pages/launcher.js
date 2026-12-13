@@ -61,6 +61,9 @@ async function install(config) {
   meter.setAttribute('aria-valuenow','0')
   get('fill').style.width = '0%'
   meter.hidden = false
+  get('boot').querySelector('.boot-log').replaceChildren()
+  window.webcraftLog('Импорт · '+entries.length+' файлов')
+  let milestone = 0
   try {
     for (let i=0;i<entries.length;i+=16) {
       await Promise.all(entries.slice(i,i+16).map(async ([path,f])=>{
@@ -72,6 +75,10 @@ async function install(config) {
       const pct = Math.floor(done*100/total)
       meter.setAttribute('aria-valuenow',String(pct))
       get('fill').style.width = pct+'%'
+      if (pct>=milestone+5) {
+        milestone=pct
+        window.webcraftLog('Сохранено '+Math.min(entries.length,i+16)+' / '+entries.length+' файлов · '+Math.floor(done/1048576)+' МБ')
+      }
       report()
     }
     await config.put(base,new Response(name))
