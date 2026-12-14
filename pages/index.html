@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><title>WebCraft · Java 26.3</title>
@@ -10,22 +10,22 @@ header{height:170px;background:linear-gradient(transparent 35%,#192424),url('vis
 section{padding:0 clamp(20px,5vw,44px) 36px;margin-top:-30px}
 h1{font-size:clamp(38px,8vw,60px);letter-spacing:-.05em;line-height:1;margin:8px 0 20px;text-shadow:0 4px #0f1919}
 p,details{color:#c3d0c9}small,output{font:13px/1.6 monospace;color:#bbeb92}button,a.play{font:700 16px system-ui;color:#172510;background:#b1e580;border:0;border-bottom:5px solid #699947;padding:14px 20px;cursor:pointer;text-decoration:none}
-button:hover,a.play:hover{background:#cbfaa0}button:disabled{opacity:.5}a{color:#bbeb92}details{font-size:14px;border-top:1px solid #374441;padding-top:16px;margin-top:22px}summary{cursor:pointer}output,progress{display:block;width:100%;margin-top:16px;accent-color:#b1e580}footer{margin-top:26px;font-size:12px;color:#a6b1aa}nav{display:flex;flex-wrap:wrap;gap:12px}[hidden]{display:none}
+button:hover,a.play:hover{background:#cbfaa0}button:disabled{opacity:.5}a{color:#bbeb92}details{font-size:14px;border-top:1px solid #374441;padding-top:16px;margin-top:22px}summary{cursor:pointer}output,progress{display:block;width:100%;margin-top:16px;accent-color:#b1e580}footer{margin-top:26px;font-size:12px;color:#a6b1aa}nav{display:flex;flex-wrap:wrap;gap:12px}[hidden]{display:none!important} #local{margin-top:16px;font:14px monospace}
 </style>
 <div id="startup" style="position:fixed;inset:0;background:#000;display:grid;place-content:center;text-align:center;padding:20px">
-<div style="color:#e9dfcf;font:16px monospace" id="message">Запуск WebCraft…</div>
-<p id="help" hidden>Открой WebCraft.cmd на компьютере или перейди к <a href="./?setup">настройке</a>.</p>
-<a id="local" href="http://127.0.0.1:8262/" hidden>Открыть локальную игру</a>
+<div style="color:#e9dfcf;font:16px monospace" id="message" role="status">Starting WebCraft…</div>
+<p id="help" hidden>Run WebCraft.cmd on your computer or open <a href="./?setup">setup</a>.</p>
+<a id="local" href="http://127.0.0.1:8262/">Play locally</a>
 </div>
 <main hidden><header></header><section>
 <small>JAVA EDITION &nbsp; / &nbsp; 26.3</small>
 <h1>WebCraft</h1>
-<p>Выбери папку <b>site</b> из собственной сборки WebCraft. Файлы останутся в этом браузере. Импортируй только свою сборку — её код получит доступ к данным сайта.</p>
-<nav><a class="play" id="play" hidden href="./play/">Играть →</a><button id="pick" disabled>Выбрать папку site</button></nav>
+<p>Select the <b>site</b> folder from your own WebCraft build. Files stay in this browser. Only import your own build because its code can access site data.</p>
+<nav><a class="play" id="play" hidden href="./play/">Play →</a><button id="pick" disabled>Select site folder</button></nav>
 <input type="file" id="folder" webkitdirectory multiple hidden>
-<div id="boot" hidden role="progressbar" aria-valuenow="0" aria-label="Импорт"><div id="bar"><div id="fill"></div></div><div id="stage"></div></div><output id="status" aria-live="polite">Проверка браузера…</output>
-<details><summary>Как получить папку site?</summary><p>Запусти Minecraft 26.3 через официальный лаунчер и собери WebCraft на компьютере по <a href="https://github.com/xreamm1/webcraft#build">инструкции</a>. Папка появится рядом с build.py. Сам файл JAR сюда не подходит.</p></details>
-<footer><a href="https://github.com/xreamm1/webcraft">GitHub</a> · Порт chiikabu · Неофициальный проект, не связан с Mojang или Microsoft.</footer>
+<div id="boot" hidden role="progressbar" aria-valuenow="0" aria-label="Import"><div id="bar"><div id="fill"></div></div><div id="stage"></div></div><output id="status" aria-live="polite">Checking browser…</output>
+<details><summary>Where do I find the site folder?</summary><p>Run Minecraft 26.3 using the official launcher, then follow the <a href="https://github.com/xreamm1/webcraft#build">build instructions</a>. Look for the site folder next to build.py. You cannot import a JAR file directly.</p></details>
+<footer><a href="https://github.com/xreamm1/webcraft">GitHub</a> · Port by chiikabu · Unofficial project. No affiliation with Mojang or Microsoft.</footer>
 </section></main>
 <script src="./progress.js"></script><script src="./launcher.js"></script>
 </html>

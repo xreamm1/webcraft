@@ -25,7 +25,7 @@
   if (!stats) grid.hidden=detail.hidden=true;
   var logBox = add('div','boot-log',root);
   logBox.setAttribute('role','log');
-  logBox.setAttribute('aria-label','Журнал загрузки');
+  logBox.setAttribute('aria-label','Loading log');
   var previous = '';
   var lastUpdate = -1;
   function log(message, failed) {
@@ -37,7 +37,7 @@
     while(logBox.childElementCount>5) logBox.firstChild.remove();
   }
   window.webcraftLog=log;
-  log('Запуск WebCraft');
+  log('Starting WebCraft');
   var stageObserver = new MutationObserver(function(){
     if (root.classList.contains('gone')) {
       stageObserver.disconnect();
@@ -46,7 +46,7 @@
     }
     log(stage.textContent,root.classList.contains('failed'));
   });
-  function onError(event){log(event.message || 'Ошибка загрузки',true);}
+  function onError(event){log(event.message || 'Loading failed',true);}
   window.addEventListener('error',onError);
   stageObserver.observe(stage,{childList:true,subtree:true,characterData:true});
   stageObserver.observe(root,{attributes:true,attributeFilter:['class']});
@@ -60,7 +60,7 @@
   window.webcraftLoading = function(names,values,labels,mode) {
     for(var j=0;j<5;j++) {
       var line = rows[j];
-      if (values[j]===1 && line[1].value<1) log(names[j]+' · готово');
+      if (values[j]===1 && line[1].value<1) log(names[j]+' · done');
       line[0].textContent=names[j];
       line[0].className='name '+(values[j]===1?'done':values[j]>0?'active':'');
       line[1].value=values[j];

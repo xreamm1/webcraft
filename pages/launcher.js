@@ -7,23 +7,23 @@ const types = {html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/ja
   wasm:'application/wasm',css:'text/css',json:'application/json',png:'image/png',
   ogg:'audio/ogg',gz:'application/gzip',svg:'image/svg+xml',webp:'image/webp'}
 async function init() {
-  if (!navigator.serviceWorker || !window.caches) throw Error('Нужны HTTPS, Service Worker и хранилище браузера')
+  if (!navigator.serviceWorker || !window.caches) throw Error('WebCraft requires HTTPS, service workers and browser storage.')
   await navigator.serviceWorker.register('./sw.js')
   await navigator.serviceWorker.ready
   const config = await caches.open('webcraft-config')
   const info = await config.match(base)
   if (info && await (await caches.open(await info.text())).match(base+'index.html')) {
     play.hidden = false
-    pick.textContent = 'Обновить сборку'
-    tell('Сборка сохранена на устройстве')
-  } else tell('Готов к импорту')
+    pick.textContent = 'Update build'
+    tell('Build saved on this device')
+  } else tell('Ready to import')
   pick.disabled = false
   pick.onclick = () => folder.click()
   folder.onchange = async () => {
     if (!folder.files.length) return
     pick.disabled = true
     try { await install(config); location.replace(base) }
-    catch (e) { tell('Ошибка импорта · '+e.message) }
+    catch (e) { tell('Import failed · '+e.message) }
     finally { pick.disabled = false; folder.value = ''; meter.hidden = true }
   }
 }
@@ -35,10 +35,10 @@ async function install(config) {
     files.set(path,f)
   }
   for (const path of ['index.html','shard_meta.json','assets.bin.gz','wasm-gc/classes263.wasm','wasm-gc/classes263.wasm-runtime.js']) {
-    if (!files.has(path)) throw Error('В папке site нет '+path)
+    if (!files.has(path)) throw Error('Missing file in site folder · '+path)
   }
   const bytes = new Uint8Array(await files.get('wasm-gc/classes263.wasm').slice(0,4).arrayBuffer())
-  if (bytes.join() !== '0,97,115,109') throw Error('Повреждён заголовок Wasm')
+  if (bytes.join() !== '0,97,115,109') throw Error('Invalid WebAssembly header')
   const prev = await config.match(base)
   const name = 'webcraft-site-'+crypto.randomUUID()
   const cache = await caches.open(name)
@@ -62,7 +62,7 @@ async function install(config) {
   get('fill').style.width = '0%'
   meter.hidden = false
   get('boot').querySelector('.boot-log').replaceChildren()
-  window.webcraftLog('Импорт · '+entries.length+' файлов')
+  window.webcraftLog('Importing · '+entries.length+' files')
   let milestone = 0
   try {
     for (let i=0;i<entries.length;i+=16) {
@@ -77,15 +77,15 @@ async function install(config) {
       get('fill').style.width = pct+'%'
       if (pct>=milestone+5) {
         milestone=pct
-        window.webcraftLog('Сохранено '+Math.min(entries.length,i+16)+' / '+entries.length+' файлов · '+Math.floor(done/1048576)+' МБ')
+        window.webcraftLog('Saved '+Math.min(entries.length,i+16)+' / '+entries.length+' files · '+Math.floor(done/1048576)+' MB')
       }
       report()
     }
     await config.put(base,new Response(name))
   } catch(e) { await caches.delete(name); throw e }
   play.hidden = false
-  pick.textContent = 'Обновить сборку'
-  tell('Готово · '+entries.length+' файлов')
+  pick.textContent = 'Update build'
+  tell('Done · '+entries.length+' files')
   if (prev) await caches.delete(await prev.text())
 }
 async function start() {
@@ -94,14 +94,21 @@ async function start() {
     document.querySelector('main').hidden = false
     return init().catch(e=>tell(e.message))
   }
+  const message = get('message')
+  message.textContent = 'Checking browser storage…'
+  const hint = setTimeout(() => { get('help').hidden = false }, 1500)
   // Prefer existing browser worlds. Never send local files to Pages.
   try {
     const info = await (await caches.open('webcraft-config')).match(base)
     if (info) {
       const cache = await caches.open(await info.text())
       if (await cache.match(base+'index.html') && await cache.match(base+'wasm-gc/classes263.wasm')) {
-        await navigator.serviceWorker.register('./sw.js')
-        await navigator.serviceWorker.ready
+        message.textContent = 'Opening saved game…'
+        if (!navigator.serviceWorker.controller) {
+          const registration = await navigator.serviceWorker.register('./sw.js')
+          if (!registration.active) await navigator.serviceWorker.ready
+        }
+        clearTimeout(hint)
         location.replace(base)
         return
       }
@@ -109,10 +116,10 @@ async function start() {
   } catch (e) { console.warn('Browser storage unavailable', e.name) }
   const local = get('local')
   const fallback = () => {
-    get('message').textContent = 'Не удалось автоматически открыть WebCraft'
+    get('message').textContent = 'WebCraft could not start automatically'
     get('help').hidden = local.hidden = false
   }
-  const timer = setTimeout(fallback, 3500)
+  message.textContent = 'Connecting to local WebCraft…'
   try {
     const status = await fetch(local.href+'api/webcraft-ready', {
       credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
@@ -121,6 +128,6 @@ async function start() {
     if (status.ok && await status.text()==='webcraft-ready') location.replace(local.href)
     else fallback()
   } catch { fallback() }
-  finally { clearTimeout(timer) }
+  finally { clearTimeout(hint) }
 }
 start()

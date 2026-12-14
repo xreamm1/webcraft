@@ -1,12 +1,21 @@
 {
   "schemaVersion": 1,
-  "version": "26.3.8",
+  "version": "26.3.9",
   "minecraftVersion": "26.3",
   "releaseDate": "2026-12-14",
   "feedUrl": "https://raw.githubusercontent.com/xreamm1/webcraft/main/webcraft-version.json",
   "downloadUrl": "https://github.com/xreamm1/webcraft",
   "offlineHtmlUrl": "",
   "releases": [
+    {
+      "version": "26.3.9",
+      "date": "2026-12-14",
+      "changes": [
+        "Switched startup, setup and loading logs to English",
+        "Bundled launcher scripts and styles into the first page response",
+        "Added a direct link to the local game during startup"
+      ]
+    },
     {
       "version": "26.3.8",
       "date": "2026-12-14",

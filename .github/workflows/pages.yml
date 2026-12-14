@@ -29,6 +29,16 @@ jobs:
           mkdir public
           cp pages/index.html pages/launcher.js pages/sw.js pages/progress.js pages/load.css LICENSE NOTICE public/
           cp docs/media/shaders-dusk.webp public/vista.webp
+          # Let startup run as soon as the HTML arrives, even on a slow connection.
+          node <<'NODE'
+          const fs = require('node:fs')
+          const read = name => fs.readFileSync('public/' + name, 'utf8')
+          let html = read('index.html').replace('<link rel="stylesheet" href="./load.css">', () => '<style>' + read('load.css') + '</style>')
+          for (const name of ['progress.js', 'launcher.js']) {
+            html = html.replace('<script src="./' + name + '"></script>', () => '<script>' + read(name) + '</script>')
+          }
+          fs.writeFileSync('public/index.html', html)
+          NODE
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
