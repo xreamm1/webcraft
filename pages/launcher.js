@@ -114,20 +114,39 @@ async function start() {
       }
     }
   } catch (e) { console.warn('Browser storage unavailable', e.name) }
-  const local = get('local')
-  const fallback = () => {
-    get('message').textContent = 'WebCraft could not start automatically'
-    get('help').hidden = local.hidden = false
-  }
-  message.textContent = 'Connecting to local WebCraft…'
+  message.textContent = 'Loading WebCraft…'
   try {
-    const status = await fetch(local.href+'api/webcraft-ready', {
-      credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
-      signal:AbortSignal.timeout(20000)
-    })
-    if (status.ok && await status.text()==='webcraft-ready') location.replace(local.href)
-    else fallback()
-  } catch { fallback() }
-  finally { clearTimeout(hint) }
+    const registration = await navigator.serviceWorker.register('./sw.js')
+    await registration.update()
+    if (registration.installing) {
+      await new Promise((resolve, reject) => {
+        const worker = registration.installing
+        const timer = setTimeout(() => reject(Error('Game loader update timed out')), 15000)
+        const changed = () => {
+          if (worker.state === 'activated') { clearTimeout(timer); resolve() }
+          if (worker.state === 'redundant') { clearTimeout(timer); reject(Error('Game loader update failed')) }
+        }
+        worker.addEventListener('statechange', changed)
+        changed()
+      })
+    }
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(Error('Browser did not activate game loader')), 15000)
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          clearTimeout(timer)
+          resolve()
+        }, {once:true})
+        if (navigator.serviceWorker.controller) { clearTimeout(timer); resolve() }
+      })
+    }
+    clearTimeout(hint)
+    location.replace(base + location.search + location.hash)
+  } catch (e) {
+    message.textContent = 'Unable to load WebCraft · ' + e.message
+    get('help').hidden = false
+    clearTimeout(hint)
+  }
 }
 start()

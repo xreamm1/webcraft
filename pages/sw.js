@@ -1,7 +1,9 @@
 const base = new URL('play/', self.registration.scope).href
 const shell = new Set(['','index.html','progress.js','launcher.js','load.css','vista.webp']
   .map(path=>new URL(path,self.registration.scope).href))
-const shellCache = 'webcraft-public-v1'
+const shellCache = 'webcraft-public-v2'
+const hostedBase = 'https://xreamm1.github.io/webcraft-cdn/game/'
+const hostedCache = 'webcraft-hosted-26.3.9-v1'
 self.oninstall = event => event.waitUntil((async()=>{
   const cache = await caches.open(shellCache)
   await Promise.allSettled(Array.from(shell, url => cache.add(url)))
@@ -34,7 +36,7 @@ async function serve(request) {
   const path = new URL(request.url).pathname
   const key = new URL(path, base).href + (path.endsWith('/') ? 'index.html' : '')
   const info = await (await caches.open('webcraft-config')).match(base)
-  if (!info) return Response.redirect(self.registration.scope)
+  if (!info) return hosted(request, key)
   const cache = await caches.open(await info.text())
   const file = await cache.match(key)
   if (!file && key === base+'wasm-profiles.json')
@@ -46,4 +48,25 @@ async function serve(request) {
   headers.set('Cross-Origin-Resource-Policy','same-origin')
   headers.set('Cache-Control','no-store')
   return new Response(request.method==='HEAD' ? null : file.body, {headers})
+}
+
+async function hosted(request, key) {
+  const relative = key.slice(base.length)
+  if (relative.startsWith('api/') || relative.startsWith('__')) return new Response('Unavailable', {status:404})
+  if (relative === 'wasm-profiles.json') return Response.json({profiles:[{id:'vanilla',name:'Vanilla',clientWasm:'wasm-gc/classes263.wasm'}]})
+  const cache = await caches.open(hostedCache)
+  let file = await cache.match(key)
+  if (!file) {
+    try {
+      file = await fetch(new URL(relative, hostedBase), {mode:'cors', credentials:'omit'})
+      if (!file.ok) return new Response('Game file unavailable', {status:file.status})
+      await cache.put(key, file.clone()).catch(()=>{})
+    } catch (e) { return new Response('Game download failed. Check your connection and reload.', {status:502}) }
+  }
+  const headers = new Headers(file.headers)
+  headers.set('Cross-Origin-Opener-Policy','same-origin')
+  headers.set('Cross-Origin-Embedder-Policy','require-corp')
+  headers.set('Cross-Origin-Resource-Policy','same-origin')
+  headers.set('Cache-Control','no-store')
+  return new Response(request.method==='HEAD' ? null : file.body, {status:file.status, headers})
 }
