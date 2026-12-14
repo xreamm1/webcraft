@@ -25,9 +25,11 @@ jobs:
         run: |
           node --check pages/launcher.js
           node --check pages/sw.js
+          node --check pages/invites.js
+          node --check pages/peerjs-1.5.5.min.js
           node --check pages/progress.js
           mkdir public
-          cp pages/index.html pages/launcher.js pages/sw.js pages/progress.js pages/load.css LICENSE NOTICE public/
+          cp pages/index.html pages/launcher.js pages/sw.js pages/progress.js pages/load.css pages/invites.js pages/peerjs-1.5.5.min.js pages/peerjs-LICENSE.txt LICENSE NOTICE public/
           cp docs/media/shaders-dusk.webp public/vista.webp
           # Let startup run as soon as the HTML arrives, even on a slow connection.
           node <<'NODE'

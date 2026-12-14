@@ -55,6 +55,10 @@ Fabric, Quilt, and Mixin `.jar` mods plus `.mrpack` modpacks load and run in the
 
 ## Multiplayer & LAN
 
+For a six-digit invite, open **Open to LAN → Direct Invite**. Share the number privately. Your friend enters it in **LAN Worlds → Join with Code**. Choose **Allow** only when you expect their request. The reply is automatic, even if the game still mentions pasting a reply. Each number works once for up to five minutes. Choose **New** to replace it.
+
+Short invites use PeerJS 1.5.5 (MIT) and its public signaling service. Both browsers need internet access. PeerJS sees connection metadata and the room identifier. WebRTC peers may learn each other's network addresses. If signaling is unavailable at creation, use the original long invite and reply instead.
+
 You can host a singleplayer world from the browser using Open to LAN and join friends in LAN Worlds. Eaglercraft `wss://` servers work directly in the server list. For regular Java servers, LAN discovery, and Microsoft auth, point the in-game Relays menu (or `scripts/encode_relays.py`) at a [vex](https://github.com/chiikabu/vex) relay.
 
 <p align="center">

@@ -1,5 +1,6 @@
+importScripts('./invites.js')
 const base = new URL('play/', self.registration.scope).href
-const shell = new Set(['','index.html','progress.js','launcher.js','load.css','vista.webp']
+const shell = new Set(['','index.html','progress.js','launcher.js','load.css','vista.webp','peerjs-1.5.5.min.js']
   .map(path=>new URL(path,self.registration.scope).href))
 const shellCache = 'webcraft-public-v2'
 const hostedBase = 'https://xreamm1.github.io/webcraft-cdn/game/'
@@ -30,7 +31,17 @@ self.onfetch = event => {
     return
   }
   if (!request.url.startsWith(base)) return
-  event.respondWith(serve(request))
+  event.respondWith(serveWithInvites(request))
+}
+async function serveWithInvites(request) {
+  const response = await serve(request)
+  if (request.method !== 'GET' || response.status !== 200 ||
+      new URL(request.url).pathname !== new URL('minecraft-web-net.js',base).pathname) return response
+  const headers = new Headers(response.headers)
+  for (const name of ['Content-Encoding','Content-Length','ETag','Content-MD5']) headers.delete(name)
+  headers.set('Content-Type','application/javascript; charset=utf-8')
+  const source = await response.text()
+  return new Response(source + '\n;(' + installShortInvites.toString() + ')();', {headers})
 }
 async function serve(request) {
   const path = new URL(request.url).pathname

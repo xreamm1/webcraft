@@ -933,6 +933,11 @@ def stage_page(args, jar, out, work):
         print("js minify: %d/%d files, %.2f MB -> %.2f MB (-%.1f%%)" % (
             min_ok, len(js_jobs), raw_total / 1e6, min_total / 1e6,
             100.0 * (1.0 - min_total / max(1, raw_total))))
+    # Keep direct LAN invitations available on standalone local servers too.
+    with (out / "minecraft-web-net.js").open("ab") as net:
+        net.write(b"\n;(" + (REPO / "pages" / "invites.js").read_bytes() + b")();\n")
+    for filename in ("peerjs-1.5.5.min.js", "peerjs-LICENSE.txt"):
+        shutil.copyfile(REPO / "pages" / filename, out / filename)
     try:
         page_images(jar, out)
     except ImportError as error:
