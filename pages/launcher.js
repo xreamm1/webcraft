@@ -22,7 +22,7 @@ async function init() {
   folder.onchange = async () => {
     if (!folder.files.length) return
     pick.disabled = true
-    try { await install(config) }
+    try { await install(config); location.replace(base) }
     catch (e) { tell('Ошибка импорта · '+e.message) }
     finally { pick.disabled = false; folder.value = ''; meter.hidden = true }
   }
@@ -88,4 +88,39 @@ async function install(config) {
   tell('Готово · '+entries.length+' файлов')
   if (prev) await caches.delete(await prev.text())
 }
-init().catch(e=>tell(e.message))
+async function start() {
+  if (new URLSearchParams(location.search).has('setup')) {
+    get('startup').hidden = true
+    document.querySelector('main').hidden = false
+    return init().catch(e=>tell(e.message))
+  }
+  // Prefer existing browser worlds. Never send local files to Pages.
+  try {
+    const info = await (await caches.open('webcraft-config')).match(base)
+    if (info) {
+      const cache = await caches.open(await info.text())
+      if (await cache.match(base+'index.html') && await cache.match(base+'wasm-gc/classes263.wasm')) {
+        await navigator.serviceWorker.register('./sw.js')
+        await navigator.serviceWorker.ready
+        location.replace(base)
+        return
+      }
+    }
+  } catch (e) { console.warn('Browser storage unavailable', e.name) }
+  const local = get('local')
+  const fallback = () => {
+    get('message').textContent = 'Не удалось автоматически открыть WebCraft'
+    get('help').hidden = local.hidden = false
+  }
+  const timer = setTimeout(fallback, 3500)
+  try {
+    const status = await fetch(local.href+'api/webcraft-ready', {
+      credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+      signal:AbortSignal.timeout(20000)
+    })
+    if (status.ok && await status.text()==='webcraft-ready') location.replace(local.href)
+    else fallback()
+  } catch { fallback() }
+  finally { clearTimeout(timer) }
+}
+start()

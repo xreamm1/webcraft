@@ -525,7 +525,27 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Expose-Headers", "Content-Length, Content-Range, Content-Type, Accept-Ranges")
             self.send_header("Access-Control-Max-Age", "600")
 
+    def launcher_status(self, preflight=False):
+        origin = self.headers.get("Origin")
+        if origin != "https://xreamm1.github.io":
+            return self.send_error(403)
+        ready = all(os.path.isfile(os.path.join(WEB, name)) for name in
+                    ("index.html", "shard_meta.json", "wasm-gc/classes263.wasm"))
+        self.send_response(204 if preflight else (200 if ready else 503))
+        self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("Vary", "Origin")
+        self.send_header("Cache-Control", "no-store")
+        body = b"" if preflight else (b"webcraft-ready" if ready else b"unavailable")
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if body:
+            self.wfile.write(body)
+
     def do_OPTIONS(self):
+        if self.path == "/api/webcraft-ready":
+            return self.launcher_status(True)
         path = urllib.parse.urlsplit(self.path).path
         if path == "/__mod_proxy" or path == "/api/mods" or path.startswith("/api/mods/"):
             self.send_response(204)
@@ -671,6 +691,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().do_HEAD()
 
     def do_GET(self):
+        if self.path == "/api/webcraft-ready":
+            return self.launcher_status()
         path = urllib.parse.urlsplit(self.path).path
         if path == "/__mod_proxy":
             return self.handle_mod_proxy(head_only=False)

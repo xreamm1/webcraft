@@ -1,12 +1,21 @@
 {
   "schemaVersion": 1,
-  "version": "26.3.7",
+  "version": "26.3.8",
   "minecraftVersion": "26.3",
-  "releaseDate": "2026-12-13",
+  "releaseDate": "2026-12-14",
   "feedUrl": "https://raw.githubusercontent.com/xreamm1/webcraft/main/webcraft-version.json",
   "downloadUrl": "https://github.com/xreamm1/webcraft",
   "offlineHtmlUrl": "",
   "releases": [
+    {
+      "version": "26.3.8",
+      "date": "2026-12-14",
+      "changes": [
+        "Started stored browser games automatically on the Pages home page",
+        "Detected the local WebCraft server when browser storage is empty",
+        "Moved manual import and updates to the setup page"
+      ]
+    },
     {
       "version": "26.3.7",
       "date": "2026-12-13",

@@ -2,7 +2,7 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,"><title>WebCraft · Локальная библиотека</title>
+<link rel="icon" href="data:,"><title>WebCraft · Java 26.3</title>
 <link rel="stylesheet" href="./load.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#101718;color:#f5f4e9;font:16px/1.5 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:24px}
 main{width:min(650px,100%);background:#192424;box-shadow:0 12px #080f11;border:1px solid #35443b}
@@ -12,7 +12,12 @@ h1{font-size:clamp(38px,8vw,60px);letter-spacing:-.05em;line-height:1;margin:8px
 p,details{color:#c3d0c9}small,output{font:13px/1.6 monospace;color:#bbeb92}button,a.play{font:700 16px system-ui;color:#172510;background:#b1e580;border:0;border-bottom:5px solid #699947;padding:14px 20px;cursor:pointer;text-decoration:none}
 button:hover,a.play:hover{background:#cbfaa0}button:disabled{opacity:.5}a{color:#bbeb92}details{font-size:14px;border-top:1px solid #374441;padding-top:16px;margin-top:22px}summary{cursor:pointer}output,progress{display:block;width:100%;margin-top:16px;accent-color:#b1e580}footer{margin-top:26px;font-size:12px;color:#a6b1aa}nav{display:flex;flex-wrap:wrap;gap:12px}[hidden]{display:none}
 </style>
-<main><header></header><section>
+<div id="startup" style="position:fixed;inset:0;background:#000;display:grid;place-content:center;text-align:center;padding:20px">
+<div style="color:#e9dfcf;font:16px monospace" id="message">Запуск WebCraft…</div>
+<p id="help" hidden>Открой WebCraft.cmd на компьютере или перейди к <a href="./?setup">настройке</a>.</p>
+<a id="local" href="http://127.0.0.1:8262/" hidden>Открыть локальную игру</a>
+</div>
+<main hidden><header></header><section>
 <small>JAVA EDITION &nbsp; / &nbsp; 26.3</small>
 <h1>WebCraft</h1>
 <p>Выбери папку <b>site</b> из собственной сборки WebCraft. Файлы останутся в этом браузере. Импортируй только свою сборку — её код получит доступ к данным сайта.</p>
